@@ -228,17 +228,22 @@ describe('order details', () => {
     expect(fixture.nativeElement.textContent).toContain(
       'Order and invoice fulfillment are still processing',
     );
+    expect(fixture.nativeElement.querySelector('a[href$="/pdf"]')).toBeNull();
     expect(button.disabled).toBe(true);
+    const invoiceId = '22222222-2222-2222-2222-222222222222';
     payments.progress.set({
       order: { ...created, status: 'Paid' },
       payment: confirmed,
-      invoice: { id: 'invoice-id', orderId, createdAt: new Date('2026-08-01T12:05:00Z') },
+      invoice: { id: invoiceId, orderId, createdAt: new Date('2026-08-01T12:05:00Z') },
     });
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.payment-panel h2').textContent.trim()).toBe(
       'Invoice ready',
     );
-    expect(fixture.nativeElement.textContent).toContain('Invoice ready: invoice-id');
+    expect(fixture.nativeElement.textContent).toContain(`Invoice ready: ${invoiceId}`);
+    const download = fixture.nativeElement.querySelector('a[href$="/pdf"]') as HTMLAnchorElement;
+    expect(download.textContent?.trim()).toBe('Download invoice PDF');
+    expect(download.getAttribute('href')).toBe(`/backend/invoices/${invoiceId}/pdf`);
     expect(fixture.nativeElement.textContent).not.toContain('fulfillment are still processing');
     expect(button.disabled).toBe(true);
   });
