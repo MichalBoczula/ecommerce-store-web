@@ -9,9 +9,12 @@ describe('hosted Checkout navigation', () => {
     it('accepts only an HTTPS sandbox Checkout URL with no credentials', () => {
         const valid = 'https://checkout.stripe.com/c/pay/cs_test_demo#fixture';
         expect(validateCheckoutUrl(valid)).toBe(valid);
+        const alternate = 'https://checkout.stripe.com/g/pay/cs_test_demo#fixture';
+        expect(validateCheckoutUrl(alternate)).toBe(alternate);
         for (const value of ['javascript:alert(1)', 'https://checkout.stripe.com.attacker.test/c/pay/cs_test_demo',
             'https://user@checkout.stripe.com/c/pay/cs_test_demo', 'http://checkout.stripe.com/c/pay/cs_test_demo',
-            'https://checkout.stripe.com/c/pay/cs_live_demo', 'https://checkout.stripe.com:444/c/pay/cs_test_demo']) {
+            'https://checkout.stripe.com/g/pay/cs_live_demo', 'https://checkout.stripe.com:444/c/pay/cs_test_demo',
+            'https://checkout.stripe.com/g/pay/cs_test_demo/extra']) {
             expect(() => validateCheckoutUrl(value)).toThrow();
         }
     });
@@ -30,7 +33,7 @@ describe('hosted Checkout navigation', () => {
         const assign = vi.fn();
         vi.stubGlobal('window', { location: { assign } });
         vi.stubGlobal('sessionStorage', { setItem: () => { throw new Error('Storage blocked'); } });
-        const url = 'https://checkout.stripe.com/c/pay/cs_test_demo';
+        const url = 'https://checkout.stripe.com/g/pay/cs_test_demo';
         new CheckoutBrowser().redirect(clientId, orderId, url);
         expect(assign).toHaveBeenCalledExactlyOnceWith(url);
     });

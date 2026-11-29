@@ -2,11 +2,12 @@ import { Injectable } from '@angular/core';
 
 const key = 'stripeCheckoutReturn';
 const guid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const sandboxCheckoutPath = /^\/[cg]\/pay\/cs_test_[A-Za-z0-9_-]+$/;
 
 export function validateCheckoutUrl(value: string): string {
     const url = new URL(value);
     if (url.protocol !== 'https:' || url.host !== 'checkout.stripe.com' || url.username || url.password ||
-        !url.pathname.startsWith('/c/pay/cs_test_')) throw new Error('The Checkout URL is not a trusted sandbox Stripe URL.');
+        !sandboxCheckoutPath.test(url.pathname)) throw new Error('The Checkout URL is not a trusted sandbox Stripe URL.');
     return url.href;
 }
 
