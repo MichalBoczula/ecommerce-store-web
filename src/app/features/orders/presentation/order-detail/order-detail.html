@@ -111,9 +111,11 @@
               completedInvoice.createdAt | date: 'medium'
             }})
           </p>
-          <p class="muted status">
-            PDF download will be available when document delivery is enabled.
-          </p>
+          @if (currentOrder.status === 'Paid' && completedInvoice.orderId === currentOrder.id) {
+            <a class="store-button" mat-stroked-button [href]="invoicePdfHref(completedInvoice.id)">
+              Download invoice PDF
+            </a>
+          }
         }
         @if (exhausted()) {
           <p class="notice" role="status">
