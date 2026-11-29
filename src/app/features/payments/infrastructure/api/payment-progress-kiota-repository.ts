@@ -27,7 +27,7 @@ export class PaymentProgressKiotaRepository implements PaymentProgressRepository
                 if (!dto?.id || dto.orderId !== orderId || !dto.createdAt || !Number.isFinite(dto.createdAt.getTime())) {
                     throw new Error('The completed invoice response was incomplete or belonged to another order.');
                 }
-                // Storage locations belong to a future download adapter (DEP/7), never presentation links.
+                // The storefront downloads the PDF through the BFF using the invoice ID.
                 return { id: dto.id, orderId: dto.orderId, createdAt: dto.createdAt };
             }),
             catchError((error: unknown) => typeof error === 'object' && error !== null &&

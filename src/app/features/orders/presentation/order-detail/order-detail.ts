@@ -13,6 +13,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { distinctUntilChanged, map } from 'rxjs';
+import { environment } from '../../../../../environments/environment';
 import { OrderHistoryFacade } from '../../application/order-history.facade';
 import { CustomerContext } from '../../../../shared/application/customer-context';
 import { PaymentsFacade } from '../../../payments/application/payments.facade';
@@ -135,5 +136,9 @@ export class OrderDetailComponent implements OnInit {
     const order = this.order();
     const clientId = this.customer.clientId();
     if (order && clientId && this.canCheckout()) this.payments.checkout(clientId, order.id);
+  }
+
+  invoicePdfHref(invoiceId: string): string {
+    return `${environment.bffBasePath}/invoices/${encodeURIComponent(invoiceId)}/pdf`;
   }
 }
